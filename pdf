@@ -1,0 +1,37 @@
+JSTOCK TRADING PREDICTION
+What is stock?
+Stocks refer to parts of businesses which can be bought and sold – typically analysing stock price data to inform decisions.
+
+Stock Analysis App
+
+This app analyses stock information (from CSV files) and produces a basic ‘BUY’, ‘SELL’ and ‘HOLD’ recommendation based on various technical analysis tools.
+
+get_stock_data
+
+Reads stock information from a CSV file and verifies that key information is present. Dates are also converted and the information is structured.
+
+calculate_moving_averages
+
+Computes both 20 and 50 day moving averages from historical stock closing prices.
+
+calculate_rsi
+
+Computes the Relative Strength Index – a measure of recent stock price performance (ranging from 0 to 100).
+
+generate_signal
+
+Analyzes the most recent stock closing price together with the moving averages and RSI to produce a ‘BUY’, ‘SELL’ and/or ‘HOLD’ recommendation.
+
+plot_stock_data
+
+Generates a graph showing both stock closing prices and moving averages.
+
+plot_rsi
+
+Generates a graph showing both the RSI and two key thresholds (30 and 70) used to interpret the RSI.
+
+test_stock_functions
+
+Uses example data and asserts to verify that both the stock analysis tools and ‘BUY’, ‘SELL’ and ‘HOLD’ recommendations operate as expected.
+
+To execute this app, place both jstock_app.py and jstock_prediction.py along with any stock CSV files into the same directory. Then open a terminal window in that directory and enter: python3 -m streamlit run jstock_app.py. Finally, choose one of the stocks and press ‘Analyze Stock’ to see details and graphs relating to that stock together with the generated recommendation. As mentioned above, the ‘BUY’, ‘SELL’ and ‘HOLD’ recommendations are basic tools to assist with analysing stocks. They are not used to forecast stock prices and do not assure favourable returns from investing in stocks.
