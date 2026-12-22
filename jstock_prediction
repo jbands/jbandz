@@ -1,0 +1,213 @@
+#Jasmine Eke
+#Spire ID: 35585564
+
+import pandas as pd
+import matplotlib.pyplot as plt
+
+
+signal_descriptions = {
+    "BUY": "The stock shows possible upward momentum.",
+    "SELL": "The stock shows possible downward momentum.",
+    "HOLD": "There is no clear trend based on the indicators."
+}
+
+
+def get_stock_data(file_path):
+
+    print("Loading stock data...")
+
+    try:
+        data = pd.read_csv(file_path)
+
+        required_columns = ["Date", "Close"]
+
+        for column in required_columns:
+            if column not in data.columns:
+                raise ValueError("Missing required column: " + column)
+
+        if data.empty:
+            raise ValueError("The stock file is empty.")
+
+        data["Date"] = pd.to_datetime(data["Date"])
+
+        data = data.sort_values("Date")
+
+        data = data.set_index("Date")
+
+        print("Stock data loaded successfully!")
+
+        return data
+
+    except FileNotFoundError:
+        print("Error: Stock file was not found.")
+        raise
+
+    except Exception as error:
+        print("Error loading stock data:", error)
+        raise
+
+
+def calculate_moving_averages(data):
+
+    print("Calculating moving averages...")
+
+    data["SMA_20"] = data["Close"].rolling(window=20).mean()
+
+    data["SMA_50"] = data["Close"].rolling(window=50).mean()
+
+    print("Moving averages calculated!")
+
+    return data
+
+
+def calculate_rsi(data):
+
+    print("Calculating RSI...")
+
+    change = data["Close"].diff()
+
+    gain = change.clip(lower=0)
+
+    loss = -change.clip(upper=0)
+
+    average_gain = gain.rolling(window=14).mean()
+
+    average_loss = loss.rolling(window=14).mean()
+
+    rs = average_gain / average_loss
+
+    data["RSI"] = 100 - (100 / (1 + rs))
+
+    print("RSI calculated!")
+
+    return data
+
+
+def plot_rsi(data):
+
+    plt.figure(figsize=(12, 4))
+
+    plt.plot(data.index, data["RSI"], label="RSI")
+
+    plt.axhline(70, linestyle="--")
+
+    plt.axhline(30, linestyle="--")
+
+    plt.title("Relative Strength Index")
+
+    plt.xlabel("Date")
+
+    plt.ylabel("RSI")
+
+    plt.legend()
+
+    plt.grid()
+
+    plt.show()
+
+
+def plot_stock_data(data, ticker):
+
+    plt.figure(figsize=(12, 6))
+
+    plt.plot(data.index, data["Close"], label="Closing Price")
+
+    plt.plot(data.index, data["SMA_20"], label="SMA 20")
+
+    plt.plot(data.index, data["SMA_50"], label="SMA 50")
+
+    plt.title(ticker + " Stock Price Analysis")
+
+    plt.xlabel("Date")
+
+    plt.ylabel("Price")
+
+    plt.legend()
+
+    plt.grid()
+
+    plt.show()
+
+
+def generate_signal(data):
+
+    print("Analyzing stock indicators...")
+
+    if len(data) < 50:
+
+        print("Not enough stock data to generate a signal.")
+
+        return "HOLD"
+
+    else:
+
+        latest = data.iloc[-1]
+
+        price = float(latest["Close"])
+
+        sma_20 = float(latest["SMA_20"])
+
+        sma_50 = float(latest["SMA_50"])
+
+        rsi = float(latest["RSI"])
+
+        if pd.isna(sma_20) or pd.isna(sma_50) or pd.isna(rsi):
+
+            signal = "HOLD"
+
+        else:
+
+            if price > sma_20 and sma_20 > sma_50 and rsi < 70:
+
+                signal = "BUY"
+
+            elif price < sma_20 and sma_20 < sma_50 and rsi > 30:
+
+                signal = "SELL"
+
+            else:
+
+                signal = "HOLD"
+
+    print("Trading signal generated:", signal)
+
+    print(signal_descriptions[signal])
+
+    return signal
+
+
+def test_stock_functions():
+
+    print("\nStarting program tests...")
+
+    test_data = pd.DataFrame({
+        "Close": [100 + i for i in range(60)]
+    })
+
+    test_data = calculate_moving_averages(test_data)
+
+    assert "SMA_20" in test_data.columns
+
+    assert "SMA_50" in test_data.columns
+
+    print("Moving average test passed!")
+
+    test_data = calculate_rsi(test_data)
+
+    assert "RSI" in test_data.columns
+
+    print("RSI test passed!")
+
+    signal = generate_signal(test_data)
+
+    assert signal in ["BUY", "SELL", "HOLD"]
+
+    print("Trading signal test passed!")
+
+    print("All tests completed successfully!")
+
+
+if __name__ == "__main__":
+
+    test_stock_functions()
+
